@@ -31,6 +31,17 @@ def home():
 
     conn.commit()
 
+    cursor.execute("SELECT COUNT(*) AS total FROM users")
+
+    if cursor.fetchone()["total"] == 0:
+        cursor.execute("""
+            INSERT INTO users (name) VALUES
+            ('Nguyen Van A'),
+            ('Tran Van B'),
+            ('Le Van C')
+        """)
+        conn.commit()
+
     cursor.execute("SELECT id, name FROM users ORDER BY id")
     users = cursor.fetchall()
 

@@ -44,11 +44,12 @@ def home():
 
     cursor.execute("SELECT id, name FROM users ORDER BY id")
     users = cursor.fetchall()
+    total_users = len(users)
 
     cursor.close()
     conn.close()
 
-    html = """
+    html = f"""
     <!DOCTYPE html>
     <html lang="vi">
     <head>
@@ -58,6 +59,7 @@ def home():
     <body>
         <h1>PYTHON FLASK USERS MANAGEMENT</h1>
         <h2>Danh sach Users</h2>
+	<p>Tong so nguoi dung: {total_users}</p>
         <table border="1" cellpadding="10">
             <tr>
                 <th>ID</th>

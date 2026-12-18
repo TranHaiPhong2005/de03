@@ -58,6 +58,7 @@ def home():
     </head>
     <body>
         <h1>PYTHON FLASK USERS MANAGEMENT</h1>
+	<p>xinchao123</p>
         <h2>Danh sach Users</h2>
 	<p>Tong so nguoi dung: {total_users}</p>
         <table border="1" cellpadding="10">

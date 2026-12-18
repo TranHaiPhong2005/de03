@@ -1,23 +1,37 @@
+
 from flask import Flask
-import mysql.connector
+import os
+import psycopg2
+from psycopg2.extras import RealDictCursor
 
 app = Flask(__name__)
 
 def get_db_connection():
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", "3308")),
-        user=os.getenv("DB_USER", "root"),
-        password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "userdb")
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("Chua cau hinh DATABASE_URL")
+
+    return psycopg2.connect(
+        database_url,
+        cursor_factory=RealDictCursor
     )
 
 @app.route("/")
 def home():
     conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
 
-    cursor.execute("SELECT id, name FROM users")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(100) NOT NULL
+        )
+    """)
+
+    conn.commit()
+
+    cursor.execute("SELECT id, name FROM users ORDER BY id")
     users = cursor.fetchall()
 
     cursor.close()
@@ -33,7 +47,6 @@ def home():
     <body>
         <h1>PYTHON FLASK USERS MANAGEMENT</h1>
         <h2>Danh sach Users</h2>
-
         <table border="1" cellpadding="10">
             <tr>
                 <th>ID</th>
@@ -58,4 +71,4 @@ def home():
     return html
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)))

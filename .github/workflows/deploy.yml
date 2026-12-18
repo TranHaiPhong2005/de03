@@ -1,5 +1,5 @@
 
-name: Python Flask CI
+name: Python Flask CI/CD
 
 on:
   push:
@@ -23,9 +23,16 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Check Python syntax
-        run: |
-          python -m py_compile app.py
+        run: python -m py_compile app.py
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render deployment
+        run: curl -fsS "${{ secrets.RENDER_DEPLOY_HOOK }}"
